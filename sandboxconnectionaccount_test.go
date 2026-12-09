@@ -59,6 +59,7 @@ func TestSandboxConnectionAccountUpdateWithOptionalParams(t *testing.T) {
 		option.WithClientSecret("My Client Secret"),
 	)
 	_, err := client.Sandbox.Connections.Accounts.Update(context.TODO(), finchgo.SandboxConnectionAccountUpdateParams{
+		EntityIDs:        finchgo.F([]string{"550e8400-e29b-41d4-a716-446655440000"}),
 		ConnectionStatus: finchgo.F(shared.ConnectionStatusTypeReauth),
 	})
 	if err != nil {

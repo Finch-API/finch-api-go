@@ -59,6 +59,7 @@ func TestSandboxCompanyUpdateWithOptionalParams(t *testing.T) {
 		}}),
 		PrimaryEmail:       finchgo.F("dev@stainless.com"),
 		PrimaryPhoneNumber: finchgo.F("primary_phone_number"),
+		EntityIDs:          finchgo.F([]string{"550e8400-e29b-41d4-a716-446655440000"}),
 	})
 	if err != nil {
 		var apierr *finchgo.Error

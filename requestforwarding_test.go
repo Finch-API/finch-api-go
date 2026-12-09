@@ -28,9 +28,10 @@ func TestRequestForwardingForwardWithOptionalParams(t *testing.T) {
 		option.WithClientSecret("My Client Secret"),
 	)
 	_, err := client.RequestForwarding.Forward(context.TODO(), finchgo.RequestForwardingForwardParams{
-		Method: finchgo.F("method"),
-		Route:  finchgo.F("route"),
-		Data:   finchgo.F("data"),
+		Method:    finchgo.F("method"),
+		Route:     finchgo.F("route"),
+		EntityIDs: finchgo.F([]string{"550e8400-e29b-41d4-a716-446655440000"}),
+		Data:      finchgo.F("data"),
 		Params: finchgo.F(map[string]interface{}{
 			"foo": "bar",
 		}),

@@ -51,16 +51,16 @@ func NewJobAutomatedService(opts ...option.RequestOption) (r *JobAutomatedServic
 //
 // This endpoint is available for _Scale_ tier customers as an add-on. To request
 // access to this endpoint, please contact your Finch account manager.
-func (r *JobAutomatedService) New(ctx context.Context, body JobAutomatedNewParams, opts ...option.RequestOption) (res *JobAutomatedNewResponse, err error) {
+func (r *JobAutomatedService) New(ctx context.Context, params JobAutomatedNewParams, opts ...option.RequestOption) (res *JobAutomatedNewResponse, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	path := "jobs/automated"
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
 	return res, err
 }
 
 // Get an automated job by `job_id`.
-func (r *JobAutomatedService) Get(ctx context.Context, jobID string, opts ...option.RequestOption) (res *AutomatedAsyncJob, err error) {
+func (r *JobAutomatedService) Get(ctx context.Context, jobID string, query JobAutomatedGetParams, opts ...option.RequestOption) (res *AutomatedAsyncJob, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	if jobID == "" {
@@ -68,7 +68,7 @@ func (r *JobAutomatedService) Get(ctx context.Context, jobID string, opts ...opt
 		return nil, err
 	}
 	path := fmt.Sprintf("jobs/automated/%s", jobID)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
 	return res, err
 }
 
@@ -329,10 +329,24 @@ type JobAutomatedNewParams interface {
 type JobAutomatedNewParamsDataSyncAll struct {
 	// The type of job to start.
 	Type param.Field[JobAutomatedNewParamsDataSyncAllType] `json:"type" api:"required"`
+	// The entity IDs to specify which entities' data to access. Provide exactly one
+	// entity ID per request; a maximum of one is accepted. Required when the
+	// connection has more than one entity — omitting it returns a `400`
+	// `invalid_request_error`. Optional for single-entity connections.
+	EntityIDs param.Field[[]string] `query:"entity_ids" format:"uuid"`
 }
 
 func (r JobAutomatedNewParamsDataSyncAll) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// URLQuery serializes [JobAutomatedNewParamsDataSyncAll]'s query parameters as
+// `url.Values`.
+func (r JobAutomatedNewParamsDataSyncAll) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatBrackets,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
 
 func (JobAutomatedNewParamsDataSyncAll) ImplementsJobAutomatedNewParams() {
@@ -358,10 +372,24 @@ type JobAutomatedNewParamsW4FormEmployeeSync struct {
 	Params param.Field[JobAutomatedNewParamsW4FormEmployeeSyncParams] `json:"params" api:"required"`
 	// The type of job to start.
 	Type param.Field[JobAutomatedNewParamsW4FormEmployeeSyncType] `json:"type" api:"required"`
+	// The entity IDs to specify which entities' data to access. Provide exactly one
+	// entity ID per request; a maximum of one is accepted. Required when the
+	// connection has more than one entity — omitting it returns a `400`
+	// `invalid_request_error`. Optional for single-entity connections.
+	EntityIDs param.Field[[]string] `query:"entity_ids" format:"uuid"`
 }
 
 func (r JobAutomatedNewParamsW4FormEmployeeSync) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// URLQuery serializes [JobAutomatedNewParamsW4FormEmployeeSync]'s query parameters
+// as `url.Values`.
+func (r JobAutomatedNewParamsW4FormEmployeeSync) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatBrackets,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
 
 func (JobAutomatedNewParamsW4FormEmployeeSync) ImplementsJobAutomatedNewParams() {
@@ -392,7 +420,28 @@ func (r JobAutomatedNewParamsW4FormEmployeeSyncType) IsKnown() bool {
 	return false
 }
 
+type JobAutomatedGetParams struct {
+	// The entity IDs to specify which entities' data to access. Provide exactly one
+	// entity ID per request; a maximum of one is accepted. Required when the
+	// connection has more than one entity — omitting it returns a `400`
+	// `invalid_request_error`. Optional for single-entity connections.
+	EntityIDs param.Field[[]string] `query:"entity_ids" format:"uuid"`
+}
+
+// URLQuery serializes [JobAutomatedGetParams]'s query parameters as `url.Values`.
+func (r JobAutomatedGetParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatBrackets,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
+}
+
 type JobAutomatedListParams struct {
+	// The entity IDs to specify which entities' data to access. Provide exactly one
+	// entity ID per request; a maximum of one is accepted. Required when the
+	// connection has more than one entity — omitting it returns a `400`
+	// `invalid_request_error`. Optional for single-entity connections.
+	EntityIDs param.Field[[]string] `query:"entity_ids" format:"uuid"`
 	// Number of items to return
 	Limit param.Field[int64] `query:"limit"`
 	// Index to start from (defaults to 0)

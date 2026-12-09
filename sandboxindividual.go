@@ -7,9 +7,11 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 
 	"github.com/Finch-API/finch-api-go/v2/internal/apijson"
+	"github.com/Finch-API/finch-api-go/v2/internal/apiquery"
 	"github.com/Finch-API/finch-api-go/v2/internal/param"
 	"github.com/Finch-API/finch-api-go/v2/internal/requestconfig"
 	"github.com/Finch-API/finch-api-go/v2/option"
@@ -35,7 +37,7 @@ func NewSandboxIndividualService(opts ...option.RequestOption) (r *SandboxIndivi
 }
 
 // Update sandbox individual
-func (r *SandboxIndividualService) Update(ctx context.Context, individualID string, body SandboxIndividualUpdateParams, opts ...option.RequestOption) (res *SandboxIndividualUpdateResponse, err error) {
+func (r *SandboxIndividualService) Update(ctx context.Context, individualID string, params SandboxIndividualUpdateParams, opts ...option.RequestOption) (res *SandboxIndividualUpdateResponse, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	if individualID == "" {
@@ -43,7 +45,7 @@ func (r *SandboxIndividualService) Update(ctx context.Context, individualID stri
 		return nil, err
 	}
 	path := fmt.Sprintf("sandbox/individual/%s", individualID)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPut, path, body, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPut, path, params, &res, opts...)
 	return res, err
 }
 
@@ -251,8 +253,13 @@ func (r SandboxIndividualUpdateResponsePhoneNumbersType) IsKnown() bool {
 }
 
 type SandboxIndividualUpdateParams struct {
-	Dob    param.Field[string]                               `json:"dob"`
-	Emails param.Field[[]SandboxIndividualUpdateParamsEmail] `json:"emails"`
+	// The entity IDs to specify which entities' data to access. Provide exactly one
+	// entity ID per request; a maximum of one is accepted. Required when the
+	// connection has more than one entity — omitting it returns a `400`
+	// `invalid_request_error`. Optional for single-entity connections.
+	EntityIDs param.Field[[]string]                             `query:"entity_ids" format:"uuid"`
+	Dob       param.Field[string]                               `json:"dob"`
+	Emails    param.Field[[]SandboxIndividualUpdateParamsEmail] `json:"emails"`
 	// Social Security Number of the individual in **encrypted** format. This field is
 	// only available with the `ssn` scope enabled and the
 	// `options: { include: ['ssn'] }` param set in the body.
@@ -283,6 +290,15 @@ type SandboxIndividualUpdateParams struct {
 
 func (r SandboxIndividualUpdateParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// URLQuery serializes [SandboxIndividualUpdateParams]'s query parameters as
+// `url.Values`.
+func (r SandboxIndividualUpdateParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatBrackets,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
 
 type SandboxIndividualUpdateParamsEmail struct {

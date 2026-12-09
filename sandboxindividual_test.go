@@ -31,7 +31,8 @@ func TestSandboxIndividualUpdateWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		"individual_id",
 		finchgo.SandboxIndividualUpdateParams{
-			Dob: finchgo.F("dob"),
+			EntityIDs: finchgo.F([]string{"550e8400-e29b-41d4-a716-446655440000"}),
+			Dob:       finchgo.F("dob"),
 			Emails: finchgo.F([]finchgo.SandboxIndividualUpdateParamsEmail{{
 				Data: finchgo.F("data"),
 				Type: finchgo.F(finchgo.SandboxIndividualUpdateParamsEmailsTypeWork),

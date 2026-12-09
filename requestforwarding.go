@@ -5,10 +5,12 @@ package finchgo
 import (
 	"context"
 	"net/http"
+	"net/url"
 	"reflect"
 	"slices"
 
 	"github.com/Finch-API/finch-api-go/v2/internal/apijson"
+	"github.com/Finch-API/finch-api-go/v2/internal/apiquery"
 	"github.com/Finch-API/finch-api-go/v2/internal/param"
 	"github.com/Finch-API/finch-api-go/v2/internal/requestconfig"
 	"github.com/Finch-API/finch-api-go/v2/option"
@@ -39,11 +41,11 @@ func NewRequestForwardingService(opts ...option.RequestOption) (r *RequestForwar
 // Finch's unified API doesn't have a data model that cleanly fits your needs, then
 // Forward allows you to push or pull data models directly against an integration's
 // API.
-func (r *RequestForwardingService) Forward(ctx context.Context, body RequestForwardingForwardParams, opts ...option.RequestOption) (res *RequestForwardingForwardResponse, err error) {
+func (r *RequestForwardingService) Forward(ctx context.Context, params RequestForwardingForwardParams, opts ...option.RequestOption) (res *RequestForwardingForwardResponse, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	path := "forward"
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
 	return res, err
 }
 
@@ -156,6 +158,11 @@ type RequestForwardingForwardParams struct {
 	// forward-slash ( / ) and may only contain alphanumeric characters, hyphens, and
 	// underscores.
 	Route param.Field[string] `json:"route" api:"required"`
+	// The entity IDs to specify which entities' data to access. Provide exactly one
+	// entity ID per request; a maximum of one is accepted. Required when the
+	// connection has more than one entity — omitting it returns a `400`
+	// `invalid_request_error`. Optional for single-entity connections.
+	EntityIDs param.Field[[]string] `query:"entity_ids" format:"uuid"`
 	// The body for the forwarded request. This value must be specified as either a
 	// string or a valid JSON object.
 	Data param.Field[string] `json:"data"`
@@ -170,4 +177,13 @@ type RequestForwardingForwardParams struct {
 
 func (r RequestForwardingForwardParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// URLQuery serializes [RequestForwardingForwardParams]'s query parameters as
+// `url.Values`.
+func (r RequestForwardingForwardParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatBrackets,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }

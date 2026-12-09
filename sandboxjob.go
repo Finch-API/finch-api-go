@@ -5,9 +5,11 @@ package finchgo
 import (
 	"context"
 	"net/http"
+	"net/url"
 	"slices"
 
 	"github.com/Finch-API/finch-api-go/v2/internal/apijson"
+	"github.com/Finch-API/finch-api-go/v2/internal/apiquery"
 	"github.com/Finch-API/finch-api-go/v2/internal/param"
 	"github.com/Finch-API/finch-api-go/v2/internal/requestconfig"
 	"github.com/Finch-API/finch-api-go/v2/option"
@@ -35,11 +37,11 @@ func NewSandboxJobService(opts ...option.RequestOption) (r *SandboxJobService) {
 }
 
 // Enqueue a new sandbox job
-func (r *SandboxJobService) New(ctx context.Context, body SandboxJobNewParams, opts ...option.RequestOption) (res *SandboxJobNewResponse, err error) {
+func (r *SandboxJobService) New(ctx context.Context, params SandboxJobNewParams, opts ...option.RequestOption) (res *SandboxJobNewResponse, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	path := "sandbox/jobs"
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
 	return res, err
 }
 
@@ -77,10 +79,23 @@ func (r sandboxJobNewResponseJSON) RawJSON() string {
 type SandboxJobNewParams struct {
 	// The type of job to start. Currently the only supported type is `data_sync_all`
 	Type param.Field[SandboxJobNewParamsType] `json:"type" api:"required"`
+	// The entity IDs to specify which entities' data to access. Provide exactly one
+	// entity ID per request; a maximum of one is accepted. Required when the
+	// connection has more than one entity — omitting it returns a `400`
+	// `invalid_request_error`. Optional for single-entity connections.
+	EntityIDs param.Field[[]string] `query:"entity_ids" format:"uuid"`
 }
 
 func (r SandboxJobNewParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// URLQuery serializes [SandboxJobNewParams]'s query parameters as `url.Values`.
+func (r SandboxJobNewParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatBrackets,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
 
 // The type of job to start. Currently the only supported type is `data_sync_all`

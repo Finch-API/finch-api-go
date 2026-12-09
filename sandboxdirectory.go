@@ -5,9 +5,11 @@ package finchgo
 import (
 	"context"
 	"net/http"
+	"net/url"
 	"slices"
 
 	"github.com/Finch-API/finch-api-go/v2/internal/apijson"
+	"github.com/Finch-API/finch-api-go/v2/internal/apiquery"
 	"github.com/Finch-API/finch-api-go/v2/internal/param"
 	"github.com/Finch-API/finch-api-go/v2/internal/requestconfig"
 	"github.com/Finch-API/finch-api-go/v2/option"
@@ -33,17 +35,22 @@ func NewSandboxDirectoryService(opts ...option.RequestOption) (r *SandboxDirecto
 }
 
 // Add new individuals to a sandbox company
-func (r *SandboxDirectoryService) New(ctx context.Context, body SandboxDirectoryNewParams, opts ...option.RequestOption) (res *[]SandboxDirectoryNewResponse, err error) {
+func (r *SandboxDirectoryService) New(ctx context.Context, params SandboxDirectoryNewParams, opts ...option.RequestOption) (res *[]SandboxDirectoryNewResponse, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	path := "sandbox/directory"
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
 	return res, err
 }
 
 type SandboxDirectoryNewResponse = interface{}
 
 type SandboxDirectoryNewParams struct {
+	// The entity IDs to specify which entities' data to access. Provide exactly one
+	// entity ID per request; a maximum of one is accepted. Required when the
+	// connection has more than one entity — omitting it returns a `400`
+	// `invalid_request_error`. Optional for single-entity connections.
+	EntityIDs param.Field[[]string] `query:"entity_ids" format:"uuid"`
 	// Array of individuals to create. Takes all combined fields from `/individual` and
 	// `/employment` endpoints. All fields are optional.
 	Body []SandboxDirectoryNewParamsBody `json:"body"`
@@ -51,6 +58,15 @@ type SandboxDirectoryNewParams struct {
 
 func (r SandboxDirectoryNewParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r.Body)
+}
+
+// URLQuery serializes [SandboxDirectoryNewParams]'s query parameters as
+// `url.Values`.
+func (r SandboxDirectoryNewParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatBrackets,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
 
 type SandboxDirectoryNewParamsBody struct {

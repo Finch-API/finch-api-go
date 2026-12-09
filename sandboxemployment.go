@@ -7,10 +7,12 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"reflect"
 	"slices"
 
 	"github.com/Finch-API/finch-api-go/v2/internal/apijson"
+	"github.com/Finch-API/finch-api-go/v2/internal/apiquery"
 	"github.com/Finch-API/finch-api-go/v2/internal/param"
 	"github.com/Finch-API/finch-api-go/v2/internal/requestconfig"
 	"github.com/Finch-API/finch-api-go/v2/option"
@@ -38,7 +40,7 @@ func NewSandboxEmploymentService(opts ...option.RequestOption) (r *SandboxEmploy
 }
 
 // Update sandbox employment
-func (r *SandboxEmploymentService) Update(ctx context.Context, individualID string, body SandboxEmploymentUpdateParams, opts ...option.RequestOption) (res *SandboxEmploymentUpdateResponse, err error) {
+func (r *SandboxEmploymentService) Update(ctx context.Context, individualID string, params SandboxEmploymentUpdateParams, opts ...option.RequestOption) (res *SandboxEmploymentUpdateResponse, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	if individualID == "" {
@@ -46,7 +48,7 @@ func (r *SandboxEmploymentService) Update(ctx context.Context, individualID stri
 		return nil, err
 	}
 	path := fmt.Sprintf("sandbox/employment/%s", individualID)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPut, path, body, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPut, path, params, &res, opts...)
 	return res, err
 }
 
@@ -362,6 +364,11 @@ func (r sandboxEmploymentUpdateResponseManagerJSON) RawJSON() string {
 }
 
 type SandboxEmploymentUpdateParams struct {
+	// The entity IDs to specify which entities' data to access. Provide exactly one
+	// entity ID per request; a maximum of one is accepted. Required when the
+	// connection has more than one entity — omitting it returns a `400`
+	// `invalid_request_error`. Optional for single-entity connections.
+	EntityIDs param.Field[[]string] `query:"entity_ids" format:"uuid"`
 	// The employer defined benefit eligibility class that groups an employee into a
 	// set of eligible benefit plans, as stored by the provider. Null when not
 	// configured.
@@ -420,6 +427,15 @@ type SandboxEmploymentUpdateParams struct {
 
 func (r SandboxEmploymentUpdateParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// URLQuery serializes [SandboxEmploymentUpdateParams]'s query parameters as
+// `url.Values`.
+func (r SandboxEmploymentUpdateParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatBrackets,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
 
 type SandboxEmploymentUpdateParamsCustomField struct {

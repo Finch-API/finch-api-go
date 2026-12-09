@@ -33,6 +33,7 @@ func TestSandboxEmploymentUpdateWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		"individual_id",
 		finchgo.SandboxEmploymentUpdateParams{
+			EntityIDs:               finchgo.F([]string{"550e8400-e29b-41d4-a716-446655440000"}),
 			BenefitEligibilityClass: finchgo.F("benefit_eligibility_class"),
 			ClassCode:               finchgo.F("class_code"),
 			CustomFields: finchgo.F([]finchgo.SandboxEmploymentUpdateParamsCustomField{{

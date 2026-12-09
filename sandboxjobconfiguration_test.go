@@ -13,7 +13,7 @@ import (
 	"github.com/Finch-API/finch-api-go/v2/option"
 )
 
-func TestSandboxJobConfigurationGet(t *testing.T) {
+func TestSandboxJobConfigurationGetWithOptionalParams(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -27,7 +27,9 @@ func TestSandboxJobConfigurationGet(t *testing.T) {
 		option.WithClientID("4ab15e51-11ad-49f4-acae-f343b7794375"),
 		option.WithClientSecret("My Client Secret"),
 	)
-	_, err := client.Sandbox.Jobs.Configuration.Get(context.TODO())
+	_, err := client.Sandbox.Jobs.Configuration.Get(context.TODO(), finchgo.SandboxJobConfigurationGetParams{
+		EntityIDs: finchgo.F([]string{"550e8400-e29b-41d4-a716-446655440000"}),
+	})
 	if err != nil {
 		var apierr *finchgo.Error
 		if errors.As(err, &apierr) {
@@ -37,7 +39,7 @@ func TestSandboxJobConfigurationGet(t *testing.T) {
 	}
 }
 
-func TestSandboxJobConfigurationUpdate(t *testing.T) {
+func TestSandboxJobConfigurationUpdateWithOptionalParams(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -54,6 +56,7 @@ func TestSandboxJobConfigurationUpdate(t *testing.T) {
 	_, err := client.Sandbox.Jobs.Configuration.Update(context.TODO(), finchgo.SandboxJobConfigurationUpdateParams{
 		CompletionStatus: finchgo.F(finchgo.SandboxJobConfigurationUpdateParamsCompletionStatusComplete),
 		Type:             finchgo.F(finchgo.SandboxJobConfigurationUpdateParamsTypeDataSyncAll),
+		EntityIDs:        finchgo.F([]string{"550e8400-e29b-41d4-a716-446655440000"}),
 	})
 	if err != nil {
 		var apierr *finchgo.Error

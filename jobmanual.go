@@ -7,10 +7,13 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"time"
 
 	"github.com/Finch-API/finch-api-go/v2/internal/apijson"
+	"github.com/Finch-API/finch-api-go/v2/internal/apiquery"
+	"github.com/Finch-API/finch-api-go/v2/internal/param"
 	"github.com/Finch-API/finch-api-go/v2/internal/requestconfig"
 	"github.com/Finch-API/finch-api-go/v2/option"
 )
@@ -40,7 +43,7 @@ func NewJobManualService(opts ...option.RequestOption) (r *JobManualService) {
 // payroll system may still require an admin to approve the deduction change. Finch
 // does not send a later confirmation. To confirm the change took effect, read the
 // enrollment back until it matches the requested change.
-func (r *JobManualService) Get(ctx context.Context, jobID string, opts ...option.RequestOption) (res *ManualAsyncJob, err error) {
+func (r *JobManualService) Get(ctx context.Context, jobID string, query JobManualGetParams, opts ...option.RequestOption) (res *ManualAsyncJob, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	if jobID == "" {
@@ -48,7 +51,7 @@ func (r *JobManualService) Get(ctx context.Context, jobID string, opts ...option
 		return nil, err
 	}
 	path := fmt.Sprintf("jobs/manual/%s", jobID)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
 	return res, err
 }
 
@@ -96,4 +99,20 @@ func (r ManualAsyncJobStatus) IsKnown() bool {
 		return true
 	}
 	return false
+}
+
+type JobManualGetParams struct {
+	// The entity IDs to specify which entities' data to access. Provide exactly one
+	// entity ID per request; a maximum of one is accepted. Required when the
+	// connection has more than one entity — omitting it returns a `400`
+	// `invalid_request_error`. Optional for single-entity connections.
+	EntityIDs param.Field[[]string] `query:"entity_ids" format:"uuid"`
+}
+
+// URLQuery serializes [JobManualGetParams]'s query parameters as `url.Values`.
+func (r JobManualGetParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatBrackets,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
