@@ -13,7 +13,7 @@ import (
 	"github.com/Finch-API/finch-api-go/v2/option"
 )
 
-func TestSandboxJobNew(t *testing.T) {
+func TestSandboxJobNewWithOptionalParams(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -28,7 +28,8 @@ func TestSandboxJobNew(t *testing.T) {
 		option.WithClientSecret("My Client Secret"),
 	)
 	_, err := client.Sandbox.Jobs.New(context.TODO(), finchgo.SandboxJobNewParams{
-		Type: finchgo.F(finchgo.SandboxJobNewParamsTypeDataSyncAll),
+		Type:      finchgo.F(finchgo.SandboxJobNewParamsTypeDataSyncAll),
+		EntityIDs: finchgo.F([]string{"550e8400-e29b-41d4-a716-446655440000"}),
 	})
 	if err != nil {
 		var apierr *finchgo.Error

@@ -5,10 +5,12 @@ package finchgo
 import (
 	"context"
 	"net/http"
+	"net/url"
 	"slices"
 	"time"
 
 	"github.com/Finch-API/finch-api-go/v2/internal/apijson"
+	"github.com/Finch-API/finch-api-go/v2/internal/apiquery"
 	"github.com/Finch-API/finch-api-go/v2/internal/param"
 	"github.com/Finch-API/finch-api-go/v2/internal/requestconfig"
 	"github.com/Finch-API/finch-api-go/v2/option"
@@ -34,11 +36,11 @@ func NewSandboxPaymentService(opts ...option.RequestOption) (r *SandboxPaymentSe
 }
 
 // Add a new sandbox payment
-func (r *SandboxPaymentService) New(ctx context.Context, body SandboxPaymentNewParams, opts ...option.RequestOption) (res *SandboxPaymentNewResponse, err error) {
+func (r *SandboxPaymentService) New(ctx context.Context, params SandboxPaymentNewParams, opts ...option.RequestOption) (res *SandboxPaymentNewResponse, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	path := "sandbox/payment"
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
 	return res, err
 }
 
@@ -68,7 +70,12 @@ func (r sandboxPaymentNewResponseJSON) RawJSON() string {
 }
 
 type SandboxPaymentNewParams struct {
-	EndDate param.Field[time.Time] `json:"end_date" format:"date"`
+	// The entity IDs to specify which entities' data to access. Provide exactly one
+	// entity ID per request; a maximum of one is accepted. Required when the
+	// connection has more than one entity — omitting it returns a `400`
+	// `invalid_request_error`. Optional for single-entity connections.
+	EntityIDs param.Field[[]string]  `query:"entity_ids" format:"uuid"`
+	EndDate   param.Field[time.Time] `json:"end_date" format:"date"`
 	// Array of pay statements to include in the payment.
 	PayStatements param.Field[[]SandboxPaymentNewParamsPayStatement] `json:"pay_statements"`
 	StartDate     param.Field[time.Time]                             `json:"start_date" format:"date"`
@@ -76,6 +83,15 @@ type SandboxPaymentNewParams struct {
 
 func (r SandboxPaymentNewParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// URLQuery serializes [SandboxPaymentNewParams]'s query parameters as
+// `url.Values`.
+func (r SandboxPaymentNewParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatBrackets,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
 
 type SandboxPaymentNewParamsPayStatement struct {

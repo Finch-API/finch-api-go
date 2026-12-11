@@ -29,7 +29,8 @@ func TestSandboxPaymentNewWithOptionalParams(t *testing.T) {
 		option.WithClientSecret("My Client Secret"),
 	)
 	_, err := client.Sandbox.Payment.New(context.TODO(), finchgo.SandboxPaymentNewParams{
-		EndDate: finchgo.F(time.Now()),
+		EntityIDs: finchgo.F([]string{"550e8400-e29b-41d4-a716-446655440000"}),
+		EndDate:   finchgo.F(time.Now()),
 		PayStatements: finchgo.F([]finchgo.SandboxPaymentNewParamsPayStatement{{
 			IndividualID: finchgo.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
 			Earnings: finchgo.F([]finchgo.SandboxPaymentNewParamsPayStatementsEarning{{

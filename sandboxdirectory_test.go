@@ -30,6 +30,7 @@ func TestSandboxDirectoryNewWithOptionalParams(t *testing.T) {
 		option.WithClientSecret("My Client Secret"),
 	)
 	_, err := client.Sandbox.Directory.New(context.TODO(), finchgo.SandboxDirectoryNewParams{
+		EntityIDs: finchgo.F([]string{"550e8400-e29b-41d4-a716-446655440000"}),
 		Body: []finchgo.SandboxDirectoryNewParamsBody{{
 			BenefitEligibilityClass: finchgo.F("benefit_eligibility_class"),
 			ClassCode:               finchgo.F("class_code"),
