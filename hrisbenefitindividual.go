@@ -1012,8 +1012,11 @@ type HRISBenefitIndividualUnenrollManyParams struct {
 	// connection has more than one entity — omitting it returns a `400`
 	// `invalid_request_error`. Optional for single-entity connections.
 	EntityIDs param.Field[[]string] `query:"entity_ids" format:"uuid"`
-	// Array of individual_ids to unenroll.
+	// Array of individual_ids to unenroll. Each unenroll takes effect right away.
 	IndividualIDs param.Field[[]string] `json:"individual_ids"`
+	// Array of individuals to unenroll, each with an optional effective date. Sending
+	// the same `individual_id` twice with different dates returns 400.
+	Individuals param.Field[[]HRISBenefitIndividualUnenrollManyParamsIndividual] `json:"individuals"`
 }
 
 func (r HRISBenefitIndividualUnenrollManyParams) MarshalJSON() (data []byte, err error) {
@@ -1027,4 +1030,23 @@ func (r HRISBenefitIndividualUnenrollManyParams) URLQuery() (v url.Values) {
 		ArrayFormat:  apiquery.ArrayQueryFormatBrackets,
 		NestedFormat: apiquery.NestedQueryFormatBrackets,
 	})
+}
+
+type HRISBenefitIndividualUnenrollManyParamsIndividual struct {
+	// Finch id of the individual to unenroll
+	IndividualID param.Field[string] `json:"individual_id" api:"required"`
+	// The date the unenrollment will take effect. Missing, null, today or a past date
+	// unenrolls right away. On automated integrations, when every individual in the
+	// request shares one future date, the unenrollment is held until 00:00 UTC on that
+	// date. When a request mixes due-now and future dates, or uses different future
+	// dates, the future-dated individuals are unenrolled manually, as on assisted
+	// integrations; sandbox integrations return 400 instead. On assisted integrations,
+	// a future-dated unenrollment is worked right away, with the date entered as the
+	// stop date where the provider supports one, otherwise on that date. Automated
+	// integrations that process requests synchronously return 400 for a future date.
+	EffectiveDate param.Field[time.Time] `json:"effective_date" format:"date"`
+}
+
+func (r HRISBenefitIndividualUnenrollManyParamsIndividual) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
 }
