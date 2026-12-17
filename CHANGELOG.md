@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.11.0](https://github.com/Finch-API/finch-api-go/compare/v2.10.0...v2.11.0) (2026-12-17)
+
+
+### Features
+
+* **benefits:** don't reuse an unenroll task when the stop date changes - DDR-1360 ([0552782](https://github.com/Finch-API/finch-api-go/commit/05527821adf6789f813d3fd42f400baaad379987))
+
 ## [2.10.0](https://github.com/Finch-API/finch-api-go/compare/v2.9.2...v2.10.0) (2026-12-11)
 
 
