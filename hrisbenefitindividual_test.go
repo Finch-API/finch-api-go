@@ -145,7 +145,11 @@ func TestHRISBenefitIndividualUnenrollManyWithOptionalParams(t *testing.T) {
 		"benefit_id",
 		finchgo.HRISBenefitIndividualUnenrollManyParams{
 			EntityIDs:     finchgo.F([]string{"550e8400-e29b-41d4-a716-446655440000"}),
-			IndividualIDs: finchgo.F([]string{"string"}),
+			IndividualIDs: finchgo.F([]string{"d02a6346-1f08-4312-a064-49ff3cafaa7a"}),
+			Individuals: finchgo.F([]finchgo.HRISBenefitIndividualUnenrollManyParamsIndividual{{
+				IndividualID:  finchgo.F("individual_id"),
+				EffectiveDate: finchgo.F(time.Now()),
+			}}),
 		},
 	)
 	if err != nil {
