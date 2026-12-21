@@ -126,6 +126,11 @@ type Introspection struct {
 	Products []string `json:"products" api:"required"`
 	// The ID of the provider associated with the `access_token`.
 	ProviderID string `json:"provider_id" api:"required"`
+	// The version of the provider associated with the `access_token`, when the
+	// provider has more than one. For `adp_workforce_now`: `next_gen` (ADP Workforce
+	// Now Cloud) or `current_gen` (classic ADP Workforce Now). `null` for every other
+	// provider.
+	ProviderVersion string `json:"provider_version" api:"required,nullable"`
 	// [DEPRECATED] Use `connection_id` to associate tokens with a Finch connection
 	// instead of this account ID
 	//
@@ -170,6 +175,7 @@ type introspectionJSON struct {
 	ConnectionType        apijson.Field
 	Products              apijson.Field
 	ProviderID            apijson.Field
+	ProviderVersion       apijson.Field
 	AccountID             apijson.Field
 	AuthenticationMethods apijson.Field
 	CompanyID             apijson.Field
