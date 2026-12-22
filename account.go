@@ -130,7 +130,7 @@ type Introspection struct {
 	// provider has more than one. For `adp_workforce_now`: `next_gen` (ADP Workforce
 	// Now Cloud) or `current_gen` (classic ADP Workforce Now). `null` for every other
 	// provider.
-	ProviderVersion string `json:"provider_version" api:"required,nullable"`
+	ProviderVersion IntrospectionProviderVersion `json:"provider_version" api:"required,nullable"`
 	// [DEPRECATED] Use `connection_id` to associate tokens with a Finch connection
 	// instead of this account ID
 	//
@@ -277,6 +277,25 @@ const (
 func (r IntrospectionConnectionType) IsKnown() bool {
 	switch r {
 	case IntrospectionConnectionTypeFinch, IntrospectionConnectionTypeProvider:
+		return true
+	}
+	return false
+}
+
+// The version of the provider associated with the `access_token`, when the
+// provider has more than one. For `adp_workforce_now`: `next_gen` (ADP Workforce
+// Now Cloud) or `current_gen` (classic ADP Workforce Now). `null` for every other
+// provider.
+type IntrospectionProviderVersion string
+
+const (
+	IntrospectionProviderVersionNextGen    IntrospectionProviderVersion = "next_gen"
+	IntrospectionProviderVersionCurrentGen IntrospectionProviderVersion = "current_gen"
+)
+
+func (r IntrospectionProviderVersion) IsKnown() bool {
+	switch r {
+	case IntrospectionProviderVersionNextGen, IntrospectionProviderVersionCurrentGen:
 		return true
 	}
 	return false
