@@ -286,16 +286,23 @@ func (r companyBenefitJSON) RawJSON() string {
 
 // The company match for this benefit.
 type CompanyBenefitCompanyContribution struct {
-	Tiers []CompanyBenefitCompanyContributionTier `json:"tiers" api:"required"`
-	Type  CompanyBenefitCompanyContributionType   `json:"type" api:"required"`
+	// Company match type. Supported values: "match" (a formula with tiers) or
+	// "percent" (a flat percent of pay).
+	Type CompanyBenefitCompanyContributionType `json:"type" api:"required"`
+	// Percent of pay in basis points, where 100 = 1%. Required when type=percent. Not
+	// used for type=match.
+	Amount int64 `json:"amount"`
+	// Required when type=match. Not used for type=percent.
+	Tiers []CompanyBenefitCompanyContributionTier `json:"tiers"`
 	JSON  companyBenefitCompanyContributionJSON   `json:"-"`
 }
 
 // companyBenefitCompanyContributionJSON contains the JSON metadata for the struct
 // [CompanyBenefitCompanyContribution]
 type companyBenefitCompanyContributionJSON struct {
-	Tiers       apijson.Field
 	Type        apijson.Field
+	Amount      apijson.Field
+	Tiers       apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
 }
@@ -306,6 +313,23 @@ func (r *CompanyBenefitCompanyContribution) UnmarshalJSON(data []byte) (err erro
 
 func (r companyBenefitCompanyContributionJSON) RawJSON() string {
 	return r.raw
+}
+
+// Company match type. Supported values: "match" (a formula with tiers) or
+// "percent" (a flat percent of pay).
+type CompanyBenefitCompanyContributionType string
+
+const (
+	CompanyBenefitCompanyContributionTypeMatch   CompanyBenefitCompanyContributionType = "match"
+	CompanyBenefitCompanyContributionTypePercent CompanyBenefitCompanyContributionType = "percent"
+)
+
+func (r CompanyBenefitCompanyContributionType) IsKnown() bool {
+	switch r {
+	case CompanyBenefitCompanyContributionTypeMatch, CompanyBenefitCompanyContributionTypePercent:
+		return true
+	}
+	return false
 }
 
 type CompanyBenefitCompanyContributionTier struct {
@@ -329,20 +353,6 @@ func (r *CompanyBenefitCompanyContributionTier) UnmarshalJSON(data []byte) (err 
 
 func (r companyBenefitCompanyContributionTierJSON) RawJSON() string {
 	return r.raw
-}
-
-type CompanyBenefitCompanyContributionType string
-
-const (
-	CompanyBenefitCompanyContributionTypeMatch CompanyBenefitCompanyContributionType = "match"
-)
-
-func (r CompanyBenefitCompanyContributionType) IsKnown() bool {
-	switch r {
-	case CompanyBenefitCompanyContributionTypeMatch:
-		return true
-	}
-	return false
 }
 
 type CreateCompanyBenefitsResponse struct {
@@ -561,12 +571,35 @@ func (r HRISBenefitNewParams) URLQuery() (v url.Values) {
 
 // The company match for this benefit.
 type HRISBenefitNewParamsCompanyContribution struct {
-	Tiers param.Field[[]HRISBenefitNewParamsCompanyContributionTier] `json:"tiers" api:"required"`
-	Type  param.Field[HRISBenefitNewParamsCompanyContributionType]   `json:"type" api:"required"`
+	// Company match type. Supported values: "match" (a formula with tiers) or
+	// "percent" (a flat percent of pay).
+	Type param.Field[HRISBenefitNewParamsCompanyContributionType] `json:"type" api:"required"`
+	// Percent of pay in basis points, where 100 = 1%. Required when type=percent. Not
+	// used for type=match.
+	Amount param.Field[int64] `json:"amount"`
+	// Required when type=match. Not used for type=percent.
+	Tiers param.Field[[]HRISBenefitNewParamsCompanyContributionTier] `json:"tiers"`
 }
 
 func (r HRISBenefitNewParamsCompanyContribution) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// Company match type. Supported values: "match" (a formula with tiers) or
+// "percent" (a flat percent of pay).
+type HRISBenefitNewParamsCompanyContributionType string
+
+const (
+	HRISBenefitNewParamsCompanyContributionTypeMatch   HRISBenefitNewParamsCompanyContributionType = "match"
+	HRISBenefitNewParamsCompanyContributionTypePercent HRISBenefitNewParamsCompanyContributionType = "percent"
+)
+
+func (r HRISBenefitNewParamsCompanyContributionType) IsKnown() bool {
+	switch r {
+	case HRISBenefitNewParamsCompanyContributionTypeMatch, HRISBenefitNewParamsCompanyContributionTypePercent:
+		return true
+	}
+	return false
 }
 
 type HRISBenefitNewParamsCompanyContributionTier struct {
@@ -576,20 +609,6 @@ type HRISBenefitNewParamsCompanyContributionTier struct {
 
 func (r HRISBenefitNewParamsCompanyContributionTier) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
-}
-
-type HRISBenefitNewParamsCompanyContributionType string
-
-const (
-	HRISBenefitNewParamsCompanyContributionTypeMatch HRISBenefitNewParamsCompanyContributionType = "match"
-)
-
-func (r HRISBenefitNewParamsCompanyContributionType) IsKnown() bool {
-	switch r {
-	case HRISBenefitNewParamsCompanyContributionTypeMatch:
-		return true
-	}
-	return false
 }
 
 type HRISBenefitGetParams struct {
