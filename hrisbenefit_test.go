@@ -30,11 +30,12 @@ func TestHRISBenefitNewWithOptionalParams(t *testing.T) {
 	_, err := client.HRIS.Benefits.New(context.TODO(), finchgo.HRISBenefitNewParams{
 		EntityIDs: finchgo.F([]string{"550e8400-e29b-41d4-a716-446655440000"}),
 		CompanyContribution: finchgo.F(finchgo.HRISBenefitNewParamsCompanyContribution{
+			Type:   finchgo.F(finchgo.HRISBenefitNewParamsCompanyContributionTypeMatch),
+			Amount: finchgo.F(int64(1)),
 			Tiers: finchgo.F([]finchgo.HRISBenefitNewParamsCompanyContributionTier{{
 				Match:     finchgo.F(int64(1)),
 				Threshold: finchgo.F(int64(1)),
 			}}),
-			Type: finchgo.F(finchgo.HRISBenefitNewParamsCompanyContributionTypeMatch),
 		}),
 		Description: finchgo.F("description"),
 		Frequency:   finchgo.F(finchgo.BenefitFrequencyEveryPaycheck),
