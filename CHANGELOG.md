@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.12.0](https://github.com/Finch-API/finch-api-go/compare/v2.11.0...v2.12.0) (2026-12-29)
+
+
+### Features
+
+* **benefits:** allow a flat percent company match [DDR-1463] ([1f49286](https://github.com/Finch-API/finch-api-go/commit/1f49286531ce98f9c287fd34d079470fea1bb08c))
+* **introspect:** return provider_version for adp wfn connections - DDR-1456 ([747e5da](https://github.com/Finch-API/finch-api-go/commit/747e5dab4f03d05d6135cb18f765ec75b64d8320))
+
+
+### Documentation
+
+* **spec:** describe assisted future-dated unenrolls as worked on their date - DDR-1460 ([b187b15](https://github.com/Finch-API/finch-api-go/commit/b187b150cae1398aef42b71d21408cbe88e0054a))
+
+
+### Refactors
+
+* **introspect:** type provider_version as an enum - DDR-1456 ([71f74e9](https://github.com/Finch-API/finch-api-go/commit/71f74e9496db9af0730718b97e94c6a15e62a479))
+
 ## [2.11.0](https://github.com/Finch-API/finch-api-go/compare/v2.10.0...v2.11.0) (2026-12-17)
 
 
